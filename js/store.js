@@ -1,7 +1,8 @@
 // Menu shop. Looks only: nothing here makes you stronger. "c" = color(s), "p" = price in shells.
 const COSMETICS = {
   char: { sailor:{n:'Deckhand',p:0}, shark:{n:'Sharkman',p:600}, elder:{n:'Old Man',p:500}, pirate:{n:'Pirate',p:600}, ninja:{n:'Ninja',p:700}, diver:{n:'Diver',p:700}, fisher:{n:'Fisherman',p:500}, pgirl:{n:'Pirate Girl',p:600}, viking:{n:'Viking',p:700}, mermaid:{n:'Mermaid',p:800}, witch:{n:'Sea Witch',p:800}, frog:{n:'Frogman',p:800}, robot:{n:'Robot',p:900},
-    skeleton:{n:'★ Skeleton',p:1500}, octopus:{n:'★ Octopus',p:1800}, ghost:{n:'★ Ghost',p:2000}, magma:{n:'★ Magma',p:2500} },
+    skeleton:{n:'★ Skeleton',p:1500}, octopus:{n:'★ Octopus',p:1800}, ghost:{n:'★ Ghost',p:2000}, magma:{n:'★ Magma',p:2500},
+    tide:{n:'✦ Blaze Guardian',p:0,code:1}, shroom:{n:'✦ Mushroom Princess',p:0,code:1} },
   hook: { iron:{n:'Iron',p:0}, gold:{n:'Gold',p:300,c:['#ffd24a']}, ice:{n:'Ice',p:300,c:['#8fe8ff']}, toxic:{n:'Toxic',p:400,c:['#8cff4a']}, neon:{n:'Neon Pink',p:400,c:['#ff4ad8']}, rainbow:{n:'Rainbow',p:800,c:['#ff4a4a','#ffd24a','#4aff7a','#4ac8ff','#c04aff']} },
   body: { plain:{n:'Classic',p:0}, night:{n:'Midnight',p:250,c:['#2c3358']}, candy:{n:'Candy',p:250,c:['#ff8fc0']}, jade:{n:'Jade',p:350,c:['#2fae8a']}, royal:{n:'Royal Gold',p:700,c:['#e8b923']} },
   bling: { none:{n:'No bling',p:0}, chain:{n:'Gold Chain',p:200}, shades:{n:'Shades',p:250}, halo:{n:'Halo',p:400}, horns:{n:'Horns',p:400} },
@@ -16,7 +17,15 @@ const Store = {
   data: { pearls: 300, owned: [], on: {} }, tab: 'char',
   titles: { char: 'Characters', hook: 'Hooks', body: 'Outfits', cloak: 'Cloaks', bling: 'Bling', trail: 'Trails', kill: 'Kill effects' },
   groups: { body: { body: 'Colors', hat: 'Hats', robe: 'Robes', shoes: 'Shoes' } },
+  unlock(id) {
+    const key = 'char:' + id;
+    if (!this.data.owned.includes(key)) this.data.owned.push(key);
+    this.data.on.char = id; this.tab = 'char';
+    return 'Unlocked: ' + COSMETICS.char[id].n.slice(2) + '!';
+  },
   codes: {
+    BLAZEHERO() { return this.unlock('tide'); },
+    SPORECROWN() { return this.unlock('shroom'); },
     SHELLS100K() { this.data.pearls = Math.max(this.data.pearls, 100000); return 'Added: 100,000 shells.'; },
     TEST200K() { this.data.pearls = Math.max(this.data.pearls, 200000); this.data.testGold = true; return 'Added: 200,000 shells, and 200,000 gold from your next match.'; },
     RESET() { Object.assign(this.data, { pearls: 300, owned: [], on: {}, testGold: false }); return 'Shop reset. Test gold is off.'; }
@@ -31,7 +40,7 @@ const Store = {
   // Keep only real item names (skins also arrive from other players)
   clean(s) { const out = {}; for (const cat in COSMETICS) if (s && Object.hasOwn(COSMETICS[cat], s[cat])) out[cat] = s[cat]; return out; },
   equipped() { return this.clean(this.data.on); },
-  random() { const out = {}; for (const cat in COSMETICS) { const k = Object.keys(COSMETICS[cat]); out[cat] = cat !== 'char' && Math.random() < .6 ? k[0] : k[Math.random() * k.length | 0]; } return out; },
+  random() { const out = {}; for (const cat in COSMETICS) { const k = Object.keys(COSMETICS[cat]).filter(id => !COSMETICS[cat][id].code); out[cat] = cat !== 'char' && Math.random() < .6 ? k[0] : k[Math.random() * k.length | 0]; } return out; },
   colors(p, cat) { return COSMETICS[cat][p.skin?.[cat]]?.c; },
   award() {
     const me = Game.me(); if (!me) return 0;
@@ -51,7 +60,8 @@ const Store = {
       if (d.tab) this.tab = d.tab;
       if (d.id) {
         const key = d.cat + ':' + d.id, price = COSMETICS[d.cat][d.id].p;
-        if (price && !this.data.owned.includes(key)) {
+        if ((price || COSMETICS[d.cat][d.id].code) && !this.data.owned.includes(key)) {
+          if (COSMETICS[d.cat][d.id].code) return;
           if (this.data.pearls < price) return;
           this.data.pearls -= price; this.data.owned.push(key);
         }
@@ -74,8 +84,8 @@ const Store = {
     document.getElementById('pearls').textContent = `🦪 ${this.data.pearls} shells`;
     document.getElementById('stabs').innerHTML = Object.entries(this.titles).map(([k, n]) => `<button data-tab="${k}" class="${k === this.tab ? 'on' : ''}">${n}</button>`).join('');
     const card = (cat, [id, it]) => {
-      const cur = this.data.on[cat] || Object.keys(COSMETICS[cat])[0], has = !it.p || this.data.owned.includes(cat + ':' + id);
-      return `<button data-cat="${cat}" data-id="${id}" class="${id === cur ? 'on' : ''}" ${!has && this.data.pearls < it.p ? 'disabled' : ''}>${it.c ? `<i style="background:linear-gradient(90deg,${it.c.concat(it.c[0]).join()})"></i>` : ''}${cat === 'char' ? `<img alt="" src="${this.face(id)}">` : ''}${it.n}<small>${id === cur ? 'Using' : has ? 'Use' : '🦪 ' + it.p}</small></button>`;
+      const cur = this.data.on[cat] || Object.keys(COSMETICS[cat])[0], has = (!it.p && !it.code) || this.data.owned.includes(cat + ':' + id);
+      return `<button data-cat="${cat}" data-id="${id}" class="${id === cur ? 'on' : ''}" ${!has && (it.code || this.data.pearls < it.p) ? 'disabled' : ''}>${it.c ? `<i style="background:linear-gradient(90deg,${it.c.concat(it.c[0]).join()})"></i>` : ''}${cat === 'char' ? `<img alt="" src="${this.face(id)}">` : ''}${it.n}<small>${id === cur ? 'Using' : has ? 'Use' : it.code ? '🔒 Secret code' : '🦪 ' + it.p}</small></button>`;
     };
     document.getElementById('sitems').innerHTML = Object.entries(this.groups[this.tab] || { [this.tab]: '' }).map(([cat, title]) =>
       (title ? `<h4>${title}</h4>` : '') + Object.entries(COSMETICS[cat]).map(e => card(cat, e)).join('')).join('');

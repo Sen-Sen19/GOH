@@ -1,6 +1,7 @@
 // One body shared by every character. A character only changes the head; skins go on top.
 const CHARS = { shark: '#7f9db5', elder: '#e9bd98', pirate: '#d99a6c',
-  fisher: '#d9a07a', viking: '#eab08c', witch: '#a9d67a', frog: '#6fbf4f', robot: '#aeb8c2', skeleton: '#efe9d6', octopus: '#c05ac8', ghost: '#cfeee8', magma: '#4a2a28' }; // face colors that differ from the default
+  fisher: '#d9a07a', viking: '#eab08c', witch: '#a9d67a', frog: '#6fbf4f', robot: '#aeb8c2', skeleton: '#efe9d6', octopus: '#c05ac8', ghost: '#cfeee8', magma: '#4a2a28', tide: '#e3a57e', shroom: '#f7cdb0' }; // face colors that differ from the default
+const SUIT = { tide: '#1c5f8a', shroom: '#ff8fbe' }, BOOT = { tide: '#ffcf4a', shroom: '#c2457a' }, HAND = { tide: '#ffcf4a' };
 const BASE = { skin: '#f2c094', hair: '#4a2c1c', pants: '#34405e', w: 17, h: 55 };
 Art.fighter = function (g, p, t) {
   const n = +p.id.slice(1), who = p.skin?.char || 'sailor', H = { ...BASE, skin: CHARS[who] || BASE.skin }, T = this.team[p.team];
@@ -8,7 +9,7 @@ Art.fighter = function (g, p, t) {
   const hop = moving ? Math.abs(Math.sin(p.walk)) : 0, idle = Math.sin(t / 330 + n);
   const hit = (p.flash || 0) * 1.4, thr = Math.max(0, p.anim || 0) / 0.3;
   const sq = (moving ? (0.5 - hop) * 0.16 : idle * 0.03) + hit;
-  const body = Store.colors(p, 'body')?.[0] || T.main, bling = p.skin?.bling;
+  const body = Store.colors(p, 'body')?.[0] || SUIT[who] || T.main, bling = p.skin?.bling;
   const w = H.w, h = H.h, P = (c, pts) => this.poly(g, c, pts), E = (c, x, y, rx, ry = rx) => this.ell(g, x, y, rx, ry, c);
   g.save(); g.translate(p.x, p.y + 30);
   g.lineWidth = 3.2; g.strokeStyle = INK; g.lineJoin = 'round';
@@ -19,7 +20,7 @@ Art.fighter = function (g, p, t) {
   for (const s of [-1, 1]) this.limb(g, s * 6, -21 - hop * 8, s * 11 + (moving ? Math.cos(p.walk) * 9 * s : 0), -7 - (moving ? Math.max(0, Math.sin(p.walk) * s) * 9 : 0), 8, H.pants);
   for (const s of [-1, 1]) {
     const fx = s * 11 + (moving ? Math.cos(p.walk) * 9 * s : 0), fy = -4 - (moving ? Math.max(0, Math.sin(p.walk) * s) * 9 : 0);
-    if (!sc) E('#3a2a1e', fx, fy, 10, 7);
+    if (!sc) E(BOOT[who] || '#3a2a1e', fx, fy, 10, 7);
     else if (shoe === 'flippers') { P(sc[0], [[fx - 8, fy - 5], [fx + 20, fy - 2], [fx + 17, fy + 3], [fx + 21, fy + 8], [fx - 8, fy + 6]]); this.line(g, fx, fy, fx + 14, fy + 2, 2, sc[1]); }
     else if (shoe === 'tabi') { E(sc[0], fx + 2, fy, 11, 6); this.line(g, fx - 6, fy - 5, fx + 6, fy - 5, 4, sc[1]); this.line(g, fx + 9, fy - 2, fx + 9, fy + 4, 2, sc[1]); }
     else if (shoe === 'bunny') { for (const d of [0, 6]) { this.ell(g, fx + 2 + d, fy - 11, 3, 8, sc[0], -.4); } E(sc[0], fx + 3, fy, 12, 8); E(sc[1], fx + 13, fy - 1, 3); g.fillStyle = INK; g.fillRect(fx + 6, fy - 4, 3, 3); }
@@ -29,11 +30,12 @@ Art.fighter = function (g, p, t) {
     else { P(sc[0], [[fx - 9, fy - 12], [fx + 3, fy - 12], [fx + 4, fy - 3], [fx + 14, fy], [fx + 13, fy + 6], [fx - 9, fy + 6]]); this.line(g, fx - 8, fy - 8, fx + 2, fy - 8, 3, sc[1]); }
   }
   g.translate(0, -hop * 8); g.scale(1 + sq, 1 - sq); g.rotate(moving ? 0.09 : -thr * 0.18);
-  this.limb(g, -10, -36, -w - 5, -24 + idle * 2, 7, body); E(H.skin, -w - 5, -23 + idle * 2, 6); // back arm
+  this.limb(g, -10, -36, -w - 5, -24 + idle * 2, 7, body); E(HAND[who] || H.skin, -w - 5, -23 + idle * 2, 6); // back arm
   drawCloak(this, g, p, w, h, hop, idle, t);
   g.beginPath(); g.moveTo(-12, -41); g.quadraticCurveTo(0, -45, 12, -41); g.lineTo(w, -19); g.quadraticCurveTo(0, -13, -w, -19); g.closePath();
   g.fillStyle = hit > 0 ? '#fff' : body; g.fill(); g.stroke();
   P('#2a1c14', [[-w + 1, -23], [w - 1, -23], [w, -18], [-w, -18]]); P('#ffd24a', [[1, -24], [8, -24], [8, -17], [1, -17]]); // belt
+  if (!robe) drawOutfit(this, g, who, hop, idle, T);
   if (robe) { g.save(); g.translate(0, -7); // open robe that keeps the team color on its sash
     P(robe[0], [[-w - 1, -32], [w + 1, -32], [w + 9, -5], [6, -1], [3, -20], [0, -1], [-w - 10 - hop * 6, -4]]);
     this.line(g, -3, -30, 2, -18, 3, robe[1]); this.line(g, 9, -30, 4, -18, 3, robe[1]);
@@ -71,7 +73,7 @@ Art.fighter = function (g, p, t) {
   const hx = Math.cos(a) * reach, hy = -28 + Math.sin(a) * (10 + thr * 20);
   this.limb(g, 9, -36, hx, hy, 7, body);
   if (!p.hook && !p.dead) { g.save(); g.translate(hx, hy); g.rotate(a); g.scale(.68, .68); g.translate(17, 0); this.hook(g); g.restore(); g.lineWidth = 3.2; g.strokeStyle = INK; }
-  E(H.skin, hx, hy, 7.5);
+  E(HAND[who] || H.skin, hx, hy, 7.5);
   g.restore();
   p._hand = { x: p.x + hx * side, y: p.y + 30 + hy - hop * 8 };
 };
@@ -211,6 +213,58 @@ function drawHead(art, g, { who, H, T, ey, eyes, hat, hit }) {
     else E('#1d5a58', 13, ey + 11, 4, 5);
     return;
   }
+  if (who === 'tide') { // original hero (Blaze Guardian, id 'tide' so old unlocks still work): burning hair and a domino mask
+    const now = performance.now();
+    face();
+    // three flame layers, each tip flickering on its own; z shrinks a layer toward the hairline
+    const flame = (color, z, shift) => {
+      const tip = (x, y, i) => [6 + (x - 6 + Math.sin(now / 90 + i * 2 + shift) * 2.5) * z, ey - 12 + (y + Math.sin(now / 70 + i * 3 + shift) * 3.5) * z];
+      const low = (x, y) => [6 + (x - 6) * z, ey - 12 + y * z];
+      g.beginPath(); g.moveTo(...low(-18, 6));
+      [[[-27, -2], [-35, -20]], [[-17, -13], [-23, -36]], [[-6, -23], [-4, -50]], [[5, -31], [17, -46]], [[15, -23], [34, -34]], [[24, -13], [32, -10]]]
+        .forEach(([mid, end], i) => g.quadraticCurveTo(...low(...mid), ...tip(end[0], end[1], i)), 0);
+      g.quadraticCurveTo(...low(24, -2), ...low(26, 5)); g.quadraticCurveTo(...low(12, -6), ...low(-2, 2)); g.quadraticCurveTo(...low(-10, 4), ...low(-18, 6));
+      g.fillStyle = color; g.fill();
+    };
+    flame('#ffb300', 1, 0); g.stroke(); flame('#ffe01f', .76, 2); flame('#fff7b0', .42, 4);
+    for (let i = 0; i < 5; i++) { // rising embers
+      const k = (now / 800 + i / 5) % 1;
+      g.save(); g.globalAlpha *= 1 - k; g.fillStyle = i % 2 ? '#ffd21f' : '#ff7a00';
+      g.beginPath(); g.arc(-20 + (i * 19) % 50 + Math.sin(now / 150 + i) * 3, ey - 34 - k * 26, 2.6, 0, 7); g.fill(); g.restore();
+    }
+    g.beginPath(); g.moveTo(-16, ey - 6); g.quadraticCurveTo(10, ey - 12, 31, ey - 8); g.quadraticCurveTo(28, ey + 8, 18, ey + 6);
+    g.quadraticCurveTo(12, ey + 1, 6, ey + 6); g.quadraticCurveTo(-4, ey + 8, -16, ey - 6);
+    g.fillStyle = '#123250'; g.fill(); g.stroke();
+    for (const x of [6, 19]) { E('#fff', x, ey - 1, 5, 5.4); g.fillStyle = INK; g.beginPath(); g.arc(x + 1.2, ey - 1, 2.6, 0, 7); g.fill(); }
+    g.beginPath(); g.moveTo(8, ey + 11); g.quadraticCurveTo(15, ey + 15, 20, ey + 9); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.2;
+    return;
+  }
+  if (who === 'shroom') { // original: wavy rose hair, a soft round cap and a flower
+    const hair = '#c8578a';
+    g.beginPath(); g.moveTo(-6, ey - 14); g.quadraticCurveTo(-28, ey - 6, -22, ey + 8); g.quadraticCurveTo(-31, ey + 17, -21, ey + 24);
+    g.quadraticCurveTo(-13, ey + 31, -6, ey + 21); g.quadraticCurveTo(-13, ey + 14, -8, ey + 6); g.fillStyle = hair; g.fill(); g.stroke();
+    face();
+    for (const x of [6, 19]) { // big shiny eyes
+      E('#5a2448', x, ey + 1, 4, 5.6); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 1.4, ey - 1.5, 1.8, 0, 7); g.arc(x - 1.2, ey + 3, .9, 0, 7); g.fill();
+      art.line(g, x + 2, ey - 5, x + 6, ey - 8, 2, INK);
+    }
+    cheeks(); g.beginPath(); g.arc(13, ey + 9, 3.5, .3, 2.8); g.lineWidth = 2.2; g.stroke(); g.lineWidth = 3.2;
+    g.beginPath(); g.moveTo(-13, ey + 3); g.quadraticCurveTo(-18, ey - 18, 6, ey - 19); g.quadraticCurveTo(28, ey - 18, 27, ey - 2);
+    g.quadraticCurveTo(19, ey - 6, 14, ey - 13); g.quadraticCurveTo(5, ey - 4, -6, ey - 5); g.quadraticCurveTo(-7, ey + 1, -13, ey + 3); g.fillStyle = hair; g.fill(); g.stroke();
+    if (!hat) {
+      const cap = () => { g.beginPath(); g.moveTo(-26, ey - 13); g.bezierCurveTo(-34, ey - 54, 44, ey - 56, 39, ey - 14); g.quadraticCurveTo(28, ey - 7, 7, ey - 14); g.quadraticCurveTo(-13, ey - 8, -26, ey - 13); g.closePath(); };
+      cap(); g.fillStyle = '#ff6fa8'; g.fill();
+      g.save(); cap(); g.clip(); // glossy top and darker rim
+      g.fillStyle = '#ff9cc6'; g.beginPath(); g.ellipse(1, ey - 36, 24, 14, -.2, 0, 7); g.fill();
+      g.fillStyle = '#e04d8a'; g.beginPath(); g.ellipse(8, ey - 9, 36, 8, 0, 0, 7); g.fill(); g.restore();
+      cap(); g.stroke();
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-9, ey - 35, 6, 3, -.6, 0, 7); g.fill();
+      for (let i = 0; i < 5; i++) { const a = i * 1.257; E('#fff', 25 + Math.cos(a) * 5, ey - 24 + Math.sin(a) * 5, 4); } // flower
+      E('#ffd24a', 25, ey - 24, 3.5);
+      P('#ffd24a', [[-1, ey - 41], [-3, ey - 53], [3, ey - 48], [8, ey - 56], [13, ey - 48], [19, ey - 53], [17, ey - 41]]);
+    }
+    return;
+  }
   face();
   eyes();
   if (who === 'elder') {
@@ -237,4 +291,23 @@ function drawHead(art, g, { who, H, T, ey, eyes, hat, hit }) {
   g.quadraticCurveTo(17, ey - 8, 13, ey - 15); g.quadraticCurveTo(8, ey - 7, -3, ey - 8); g.quadraticCurveTo(-6, ey + 3, -14, ey + 9);
   g.fillStyle = H.hair; g.fill(); g.stroke();
   if (!hat) P(H.hair, [[2, ey - 21], [1, ey - 31], [12, ey - 23]]);
+}
+
+// The two secret-code characters wear their own clothes instead of the plain shirt and belt
+function drawOutfit(art, g, who, hop, idle, T) {
+  const P = (c, pts) => art.poly(g, c, pts);
+  if (who === 'tide') {
+    P(T.main, [[-9, -40], [-30 - hop * 10, -38 + idle * 3], [-24 - hop * 6, -32], [-33 - hop * 10, -26 + idle * 4], [-9, -32]]); // team scarf tail
+    P('#123250', [[-17, -24], [17, -24], [16, -18], [-16, -18]]);
+    P('#ffcf4a', [[2, -36], [11, -29], [2, -18], [-7, -29]]); // gem emblem
+    P('#ff7a00', [[2, -32], [6, -28], [2, -23], [-2, -28]]);
+  }
+  if (who === 'shroom') { // bell skirt with a lace hem
+    g.beginPath(); g.moveTo(-12, -29); g.lineTo(12, -29); g.quadraticCurveTo(19, -20, 23 + idle, -11);
+    g.quadraticCurveTo(0, -5, -23 - hop * 4, -11); g.quadraticCurveTo(-19, -20, -12, -29); g.fillStyle = '#ff8fbe'; g.fill(); g.stroke();
+    for (let x = -18; x <= 18; x += 9) art.ell(g, x, -10, 5, 4, '#fff');
+    P('#fff', [[-13, -31], [13, -31], [12, -26], [-12, -26]]);
+    P(T.main, [[-9, -34], [1, -29], [-9, -23]]); P(T.main, [[13, -34], [3, -29], [13, -23]]); // team-colored bow
+    art.ell(g, 2, -29, 3.5, 3.5, '#ffd24a');
+  }
 }
