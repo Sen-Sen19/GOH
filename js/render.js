@@ -109,17 +109,17 @@ function drawFighter(p, me, now) {
     g.beginPath(); g.ellipse(p.x, p.y + 4, 54, 62, 0, 0, 7); g.stroke(); g.setLineDash([]);
   }
   if (p.dead) return;
-  plate(p, p.x, p.y - 73);
-  if (Game.isTop(p)) { g.lineWidth = 4; g.strokeStyle = INK; const y = p.y - 111 + Math.sin(now / 250) * 3;
+  plate(p, p.x, p.y - 82);
+  if (Game.isTop(p)) { g.lineWidth = 4; g.strokeStyle = INK; const y = p.y - 120 + Math.sin(now / 250) * 3;
     Art.poly(g, '#ffd24a', [[p.x - 20, y], [p.x - 24, y - 24], [p.x - 9, y - 12], [p.x, y - 30], [p.x + 9, y - 12], [p.x + 24, y - 24], [p.x + 20, y]]); }
   if (p.hp !== undefined) { // health bar
     const max = Game.maxHp(p), w = 74, f = Math.max(0, p.hp / max);
-    g.fillStyle = INK; g.fillRect(p.x - w / 2 - 3, p.y - 53, w + 6, 12);
-    g.fillStyle = f > 0.5 ? '#7fbf5a' : f > 0.25 ? '#e0b030' : '#d9482f'; g.fillRect(p.x - w / 2, p.y - 50, w * f, 6);
-    g.fillStyle = INK; for (let x = 25; x < max; x += 25) g.fillRect(p.x - w / 2 + w * x / max - 1, p.y - 50, 2, 6);
+    g.fillStyle = INK; g.fillRect(p.x - w / 2 - 3, p.y - 62, w + 6, 12);
+    g.fillStyle = f > 0.5 ? '#7fbf5a' : f > 0.25 ? '#e0b030' : '#d9482f'; g.fillRect(p.x - w / 2, p.y - 59, w * f, 6);
+    g.fillStyle = INK; for (let x = 25; x < max; x += 25) g.fillRect(p.x - w / 2 + w * x / max - 1, p.y - 59, 2, 6);
   }
   if (p.stun > 0 || p.hookedBy) for (let i = 0; i < 3; i++) { // dizzy stars
-    const a = now / 180 + i * 2.1, sx = p.x + Math.cos(a) * 24, sy = p.y - 90 + Math.sin(a) * 6;
+    const a = now / 180 + i * 2.1, sx = p.x + Math.cos(a) * 24, sy = p.y - 99 + Math.sin(a) * 6;
     Art.poly(g, '#f6d78a', [[sx, sy - 7], [sx + 2.5, sy - 2], [sx + 7, sy], [sx + 2.5, sy + 2], [sx, sy + 7], [sx - 2.5, sy + 2], [sx - 7, sy], [sx - 2.5, sy - 2]]);
   }
 }
@@ -211,7 +211,7 @@ function draw() {
   players.filter(p => !p.dead || p.dragged).sort((a, b) => a.y - b.y).forEach(p => drawFighter(p, me, now));
   for (const f of Game.fx) { if (f.burst) burst(f); else if (!f.feed && !f.banner && !f.chat) text(f.text, f.x, f.y - (0.8 - f.life) * 50, 36, f.color); }
 
-  for (const f of Game.fx) if (f.chat && f.team === me?.team) { const p = Game.byId(f.pid); if (p) text(f.text, p.x, p.y - 146, 30, '#fff'); }
+  for (const f of Game.fx) if (f.chat && f.team === me?.team) { const p = Game.byId(f.pid); if (p) text(f.text, p.x, p.y - 155, 30, '#fff'); }
   Juice.draw(g);
   // Screen-space overlay
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
