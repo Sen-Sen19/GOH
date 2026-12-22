@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Get Over Here!</title>
+<link rel="stylesheet" href="css/style.css?v=26">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" hidden>
+  <header>
+    <span class="who"><button id="kda">0/0/0</button> <span id="hpBar"><i id="hpFill"></i><em id="hpNum"></em></span> <b id="gold">0</b></span>
+    <span class="score"><b id="blue">0</b><span id="time">5:00</span><b id="red">0</b></span>
+    <span><button id="pause">Pause</button></span>
+  </header>
+  <div id="touch">
+    <div id="joyZone"><div id="joy"><div id="knob"></div></div></div>
+    <div id="cancel" hidden>✕<br>Cancel</div>
+    <button id="hookBtn">HOOK</button>
+    <button id="useBtn" hidden></button>
+    <button id="daggerBtn" hidden>Dagger</button>
+    <button id="gadgetBtn" hidden></button>
+    <button id="potionBtn" hidden>Potion</button>
+  </div>
+  <button id="shopBtn" hidden>Shop (B)</button>
+  <div id="shopPanel" hidden>
+    <div class="box">
+      <h3>Dock shop <b id="shopGold"></b><button id="shopClose" aria-label="Close shop">✕</button></h3>
+      <nav id="shopTabs"></nav>
+      <div id="shopList"></div>
+      <div id="shopInfo"></div>
+    </div>
+  </div>
+  <div id="owned"></div>
+  <div id="chat"></div>
+</div>
+
+<button id="fs">Full screen</button>
+
+<div id="menu" class="screen">
+  <h1><span>Get Over</span> Here!</h1>
+  <button id="start" class="main">Play</button>
+  <nav>
+    <button data-open="settings">Settings</button>
+    <button data-open="shop">Shop</button>
+  </nav>
+</div>
+
+<div id="settings" class="screen" hidden>
+  <h2>Settings</h2>
+  <label>Bots <select id="diff"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label>
+  <label>Kills to win <select id="limit"><option>15</option><option selected>30</option><option>50</option></select></label>
+  <button class="main back">Done</button>
+</div>
+
+<div id="shop" class="screen" hidden>
+  <h2>Shop</h2>
+  <p>Skins and hooks are coming soon.</p>
+  <button class="main back">Back</button>
+</div>
+
+<div id="lobby" class="screen" hidden>
+  <h2>Lobby</h2>
+  <div class="row"><input id="nick" maxlength="10" placeholder="Your name"><button id="create">New code</button><input id="code" maxlength="4" placeholder="Code"><button id="join">Join</button></div>
+  <p id="info"></p>
+  <div id="slots"></div>
+  <div class="row"><button id="fill">Fill with bots</button><button id="go" class="main">Start match</button><button id="leave">Back</button></div>
+</div>
+
+<div id="modal" class="screen" hidden>
+  <h2 id="title"></h2>
+  <div id="stats"></div>
+  <button id="resume" class="main">Resume</button>
+  <button id="again" class="main">Play again</button>
+  <button id="seeBoard">Scoreboard</button>
+  <button id="home">Main menu</button>
+</div>
+
+<div id="board" class="screen" hidden><h2>Scoreboard</h2><div id="boardBody"></div><button id="boardClose" class="main">Close</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="js/config.js?v=26"></script>
+<script src="js/game.js?v=26"></script>
+<script src="js/bot.js?v=26"></script>
+<script src="js/sprites.js?v=26"></script>
+<script src="js/heroes.js?v=26"></script>
+<script src="js/juice.js?v=26"></script>
+<script src="js/render.js?v=26"></script>
+<script src="js/controls.js?v=26"></script>
+<script src="js/net.js?v=26"></script>
+<script src="js/sound.js?v=26"></script>
+<script src="js/store.js?v=26"></script>
+<script src="js/ui.js?v=26"></script>
+</body>
+</html>
