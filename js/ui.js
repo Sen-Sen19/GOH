@@ -178,6 +178,24 @@ const chat = i => { if (Net.host) Net.host.send({ t: 'chat', i }); else Game.cha
 $('chat').innerHTML = CFG.chats.map((c, i) => `<button data-i="${i}">${c}</button>`).join('');
 $('chat').onpointerdown = e => { const b = e.target.closest('button'); if (b) chat(+b.dataset.i); };
 addEventListener('keydown', e => { const i = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (i >= 0 && Game.state === 'play') chat(i); });
+// When the page is turned sideways (full screen on an upright phone) the browser scrolls along the wrong axis,
+// so lists are dragged by hand. A drag must not also count as a tap on the button under the finger.
+let swipe = null, swiped = false;
+addEventListener('pointerdown', e => {
+  swiped = false; swipe = null;
+  if (!view.rot || e.pointerType === 'mouse') return;
+  let el = e.target.closest('.screen *, .screen, #shopPanel *');
+  while (el && !(el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+  if (el) swipe = { el, id: e.pointerId, x: e.clientX, top: el.scrollTop };
+}, true);
+addEventListener('pointermove', e => {
+  if (!swipe || e.pointerId !== swipe.id) return;
+  const moved = e.clientX - swipe.x; // screen "right" is "up" for the rotated page
+  if (Math.abs(moved) > 8) swiped = true;
+  if (swiped) swipe.el.scrollTop = swipe.top + moved;
+}, true);
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => swipe = null, true);
+addEventListener('click', e => { if (swiped) { swiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
 ground = buildGround();
 Sound.init();
 Input.init();

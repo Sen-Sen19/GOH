@@ -169,3 +169,4 @@ body:has(#shop:not([hidden])) #fs{visibility:hidden}
 @container (max-width:600px){#shop aside{flex:none;padding:8px;gap:6px}#shop aside h2{display:none}#stabs{gap:6px}#shop aside button{font-size:12px;padding:5px 8px}#prev{height:26%}}
 
 #sitems img{display:block;width:100%;max-width:96px;margin:0 auto 4px}
+body.rot *{touch-action:none!important}
