@@ -85,7 +85,7 @@ const Store = {
     document.getElementById('stabs').innerHTML = Object.entries(this.titles).map(([k, n]) => `<button data-tab="${k}" class="${k === this.tab ? 'on' : ''}">${n}</button>`).join('');
     const card = (cat, [id, it]) => {
       const cur = this.data.on[cat] || Object.keys(COSMETICS[cat])[0], has = (!it.p && !it.code) || this.data.owned.includes(cat + ':' + id);
-      return `<button data-cat="${cat}" data-id="${id}" class="${id === cur ? 'on' : ''}" ${!has && (it.code || this.data.pearls < it.p) ? 'disabled' : ''}>${it.c ? `<i style="background:linear-gradient(90deg,${it.c.concat(it.c[0]).join()})"></i>` : ''}${cat === 'char' ? `<img alt="" src="${this.face(id)}">` : ''}${it.n}<small>${id === cur ? 'Using' : has ? 'Use' : it.code ? '🔒 Secret code' : '🦪 ' + it.p}</small></button>`;
+      return `<button data-cat="${cat}" data-id="${id}" class="${id === cur ? 'on' : ''}" ${!has && (it.code || this.data.pearls < it.p) ? 'disabled' : ''}>${it.c ? `<i style="background:linear-gradient(90deg,${it.c.concat(it.c[0]).join()})"></i>` : ''}${cat === 'char' ? `<img alt="" src="${this.face(id)}">` : ''}${it.n}<small>${id === cur ? 'Using' : has ? 'Use' : it.code ? '🔒 Exclusive' : '🦪 ' + it.p}</small></button>`;
     };
     document.getElementById('sitems').innerHTML = Object.entries(this.groups[this.tab] || { [this.tab]: '' }).map(([cat, title]) =>
       (title ? `<h4>${title}</h4>` : '') + Object.entries(COSMETICS[cat]).map(e => card(cat, e)).join('')).join('');
