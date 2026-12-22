@@ -1,3 +1,4 @@
+git remote add origin https://github.com/Sen-Sen19/GOH.git
 // Menu shop. Looks only: nothing here makes you stronger. "c" = color(s), "p" = price in shells.
 const COSMETICS = {
   hook: { iron:{n:'Iron',p:0}, gold:{n:'Gold',p:300,c:['#ffd24a']}, ice:{n:'Ice',p:300,c:['#8fe8ff']}, toxic:{n:'Toxic',p:400,c:['#8cff4a']}, neon:{n:'Neon Pink',p:400,c:['#ff4ad8']}, rainbow:{n:'Rainbow',p:800,c:['#ff4a4a','#ffd24a','#4aff7a','#4ac8ff','#c04aff']} },
